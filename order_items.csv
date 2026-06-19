@@ -1,0 +1,21 @@
+customer_id,first_name,last_name,email,gender,age,city,state,country,registration_date,loyalty_tier
+C001,Aarav,Sharma,aarav.sharma@email.com,Male,28,Mumbai,Maharashtra,India,2021-03-15,Gold
+C002,Priya,Patel,priya.patel@email.com,Female,34,Delhi,Delhi,India,2021-06-22,Silver
+C003,Rohan,Mehta,rohan.mehta@email.com,Male,45,Bangalore,Karnataka,India,2020-11-10,Platinum
+C004,Sneha,Gupta,sneha.gupta@email.com,Female,27,Chennai,Tamil Nadu,India,2022-01-05,Bronze
+C005,Vikram,Singh,vikram.singh@email.com,Male,38,Hyderabad,Telangana,India,2021-08-19,Gold
+C006,Ananya,Nair,ananya.nair@email.com,Female,31,Pune,Maharashtra,India,2022-04-12,Silver
+C007,Kiran,Reddy,kiran.reddy@email.com,Male,52,Kolkata,West Bengal,India,2020-07-30,Platinum
+C008,Meera,Joshi,meera.joshi@email.com,Female,29,Ahmedabad,Gujarat,India,2021-12-01,Bronze
+C009,Arjun,Kumar,arjun.kumar@email.com,Male,41,Jaipur,Rajasthan,India,2021-05-17,Gold
+C010,Divya,Bhat,divya.bhat@email.com,Female,36,Surat,Gujarat,India,2022-02-28,Silver
+C011,Suresh,Iyer,suresh.iyer@email.com,Male,48,Lucknow,Uttar Pradesh,India,2020-09-14,Platinum
+C012,Kavya,Das,kavya.das@email.com,Female,25,Bhopal,Madhya Pradesh,India,2022-07-09,Bronze
+C013,Rahul,Verma,rahul.verma@email.com,Male,33,Nagpur,Maharashtra,India,2021-10-23,Silver
+C014,Pooja,Pillai,pooja.pillai@email.com,Female,42,Indore,Madhya Pradesh,India,2021-02-14,Gold
+C015,Amit,Tiwari,amit.tiwari@email.com,Male,37,Patna,Bihar,India,2022-05-30,Bronze
+C016,Nisha,Kapoor,nisha.kapoor@email.com,Female,26,Chandigarh,Punjab,India,2022-08-11,Silver
+C017,Deepak,Rao,deepak.rao@email.com,Male,55,Coimbatore,Tamil Nadu,India,2020-04-05,Platinum
+C018,Shruti,Menon,shruti.menon@email.com,Female,30,Kochi,Kerala,India,2021-07-18,Gold
+C019,Nikhil,Shah,nikhil.shah@email.com,Male,43,Vadodara,Gujarat,India,2021-01-25,Silver
+C020,Riya,Agarwal,riya.agarwal@email.com,Female,32,Visakhapatnam,Andhra Pradesh,India,2022-03-07,Bronze

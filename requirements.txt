@@ -1,0 +1,172 @@
+"""
+export_for_powerbi.py
+=====================
+Generates Power BI-ready CSVs from cleaned_data.csv.
+Each output file corresponds to a dimension or fact table
+that can be imported directly into Power BI Desktop.
+"""
+
+import pandas as pd
+import os
+
+BASE_DIR   = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
+DATA_DIR   = os.path.join(BASE_DIR, "data")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+
+def load():
+    path = os.path.join(OUTPUT_DIR, "cleaned_data.csv")
+    if not os.path.exists(path):
+        raise FileNotFoundError("Run data_cleaning.py first to generate cleaned_data.csv")
+    return pd.read_csv(path, parse_dates=["order_date", "registration_date"])
+
+
+# ── Fact Table ───────────────────────────────────────────────
+def export_fact_sales(df):
+    cols = [
+        "item_id", "order_id", "product_id", "customer_id", "order_date",
+        "quantity", "unit_price", "discount_pct", "line_revenue",
+        "line_cost", "line_profit", "order_status", "payment_method",
+        "shipping_method", "shipping_cost", "state", "city"
+    ]
+    fact = df[[c for c in cols if c in df.columns]].copy()
+    out  = os.path.join(OUTPUT_DIR, "fact_sales.csv")
+    fact.to_csv(out, index=False)
+    print(f"  ✅ fact_sales.csv          ({len(fact):,} rows)")
+
+
+# ── Dimension: Date ──────────────────────────────────────────
+def export_dim_date(df):
+    dates = pd.date_range(df["order_date"].min(), df["order_date"].max(), freq="D")
+    dim_date = pd.DataFrame({"date": dates})
+    dim_date["year"]        = dim_date["date"].dt.year
+    dim_date["quarter"]     = dim_date["date"].dt.quarter
+    dim_date["month"]       = dim_date["date"].dt.month
+    dim_date["month_name"]  = dim_date["date"].dt.strftime("%B")
+    dim_date["week"]        = dim_date["date"].dt.isocalendar().week.astype(int)
+    dim_date["day"]         = dim_date["date"].dt.day
+    dim_date["day_of_week"] = dim_date["date"].dt.day_name()
+    dim_date["is_weekend"]  = dim_date["date"].dt.dayofweek >= 5
+    dim_date["ym_label"]    = dim_date["date"].dt.strftime("%Y-%m")
+    out = os.path.join(OUTPUT_DIR, "dim_date.csv")
+    dim_date.to_csv(out, index=False)
+    print(f"  ✅ dim_date.csv            ({len(dim_date):,} rows)")
+
+
+# ── Dimension: Products ──────────────────────────────────────
+def export_dim_products():
+    df = pd.read_csv(os.path.join(DATA_DIR, "products.csv"))
+    df["margin_pct"] = ((df["price"] - df["cost_price"]) / df["price"] * 100).round(2)
+    out = os.path.join(OUTPUT_DIR, "dim_products.csv")
+    df.to_csv(out, index=False)
+    print(f"  ✅ dim_products.csv        ({len(df):,} rows)")
+
+
+# ── Dimension: Customers ─────────────────────────────────────
+def export_dim_customers():
+    df = pd.read_csv(os.path.join(DATA_DIR, "customers.csv"),
+                     parse_dates=["registration_date"])
+    df["age_group"] = pd.cut(df["age"], bins=[0, 25, 35, 45, 100],
+                              labels=["18-25", "26-35", "36-45", "45+"])
+    out = os.path.join(OUTPUT_DIR, "dim_customers.csv")
+    df.to_csv(out, index=False)
+    print(f"  ✅ dim_customers.csv       ({len(df):,} rows)")
+
+
+# ── Summary: Monthly KPIs ────────────────────────────────────
+def export_monthly_kpis(df):
+    delivered = df[df["order_status"] == "Delivered"].copy()
+    monthly = (delivered
+               .groupby(["order_year", "order_month"])
+               .agg(
+                   orders        = ("order_id",      "nunique"),
+                   revenue       = ("line_revenue",  "sum"),
+                   cogs          = ("line_cost",     "sum"),
+                   gross_profit  = ("line_profit",   "sum"),
+                   units_sold    = ("quantity",       "sum"),
+               )
+               .reset_index())
+    monthly["aov"]         = (monthly["revenue"] / monthly["orders"]).round(2)
+    monthly["gp_margin_pct"] = (monthly["gross_profit"] / monthly["revenue"] * 100).round(2)
+    monthly["ym_label"]    = (monthly["order_year"].astype(str) + "-" +
+                              monthly["order_month"].astype(str).str.zfill(2))
+    monthly = monthly.sort_values(["order_year", "order_month"])
+    monthly["revenue_mom_pct"] = monthly["revenue"].pct_change().mul(100).round(2)
+
+    out = os.path.join(OUTPUT_DIR, "monthly_sales.csv")
+    monthly.to_csv(out, index=False)
+    print(f"  ✅ monthly_sales.csv       ({len(monthly):,} rows)")
+
+
+# ── Summary: Category Performance ───────────────────────────
+def export_category_summary(df):
+    delivered = df[df["order_status"] == "Delivered"].copy()
+    cat = (delivered
+           .groupby("category")
+           .agg(
+               revenue     = ("line_revenue", "sum"),
+               profit      = ("line_profit",  "sum"),
+               units_sold  = ("quantity",      "sum"),
+               orders      = ("order_id",      "nunique"),
+               avg_rating  = ("rating",        "mean"),
+           )
+           .reset_index())
+    cat["gp_margin_pct"] = (cat["profit"] / cat["revenue"] * 100).round(2)
+    out = os.path.join(OUTPUT_DIR, "category_summary.csv")
+    cat.to_csv(out, index=False)
+    print(f"  ✅ category_summary.csv    ({len(cat):,} rows)")
+
+
+# ── Summary: Customer CLV ────────────────────────────────────
+def export_customer_clv(df):
+    delivered = df[df["order_status"] == "Delivered"].copy()
+    clv = (delivered
+           .groupby(["customer_id", "first_name", "last_name", "loyalty_tier", "city", "state"])
+           .agg(
+               total_orders = ("order_id",     "nunique"),
+               clv          = ("line_revenue", "sum"),
+               first_order  = ("order_date",   "min"),
+               last_order   = ("order_date",   "max"),
+           )
+           .reset_index())
+    clv["lifespan_days"] = (clv["last_order"] - clv["first_order"]).dt.days
+    out = os.path.join(OUTPUT_DIR, "customer_clv.csv")
+    clv.to_csv(out, index=False)
+    print(f"  ✅ customer_clv.csv        ({len(clv):,} rows)")
+
+
+def main():
+    print("Loading cleaned data …")
+    df = load()
+
+    print("\nExporting Power BI tables …")
+    export_fact_sales(df)
+    export_dim_date(df)
+    export_dim_products()
+    export_dim_customers()
+    export_monthly_kpis(df)
+    export_category_summary(df)
+    export_customer_clv(df)
+
+    print("""
+============================================================
+  ✅  All Power BI tables exported to output/
+
+  HOW TO IMPORT INTO POWER BI DESKTOP
+  ------------------------------------
+  1. Open Power BI Desktop → Get Data → Text/CSV
+  2. Import each CSV from the output/ folder
+  3. In Model View, create relationships:
+       fact_sales[order_date]   → dim_date[date]
+       fact_sales[product_id]   → dim_products[product_id]
+       fact_sales[customer_id]  → dim_customers[customer_id]
+  4. Build visuals using the pre-aggregated summary tables
+     (monthly_sales, category_summary, customer_clv) for
+     faster refresh times.
+============================================================
+""")
+
+
+if __name__ == "__main__":
+    main()

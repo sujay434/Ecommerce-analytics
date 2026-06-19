@@ -1,0 +1,21 @@
+product_id,product_name,category,sub_category,brand,price,cost_price,stock_quantity,rating,supplier
+P001,Wireless Bluetooth Headphones,Electronics,Audio,SoundMax,2999,1500,150,4.5,TechSupply Co
+P002,Running Shoes Men,Footwear,Sports Shoes,SpeedRun,3499,1800,200,4.3,FootFirst
+P003,Cotton Kurta Women,Clothing,Ethnic Wear,FabIndia,1299,600,300,4.7,TextileMart
+P004,Stainless Steel Water Bottle,Kitchen,Drinkware,HydroLife,599,250,500,4.6,KitchenPro
+P005,Yoga Mat Premium,Sports,Fitness,ZenFit,1499,700,180,4.4,SportsDirect
+P006,Face Moisturizer SPF50,Beauty,Skincare,GlowUp,899,400,250,4.2,BeautySupply
+P007,Novel - The Alchemist,Books,Fiction,Paulo Coelho,399,150,400,4.8,BookWorld
+P008,Office Chair Ergonomic,Furniture,Seating,ComfortPro,8999,4500,50,4.1,OfficeFurn
+P009,Smartphone Stand Adjustable,Electronics,Accessories,GadgetHub,349,150,600,4.3,TechSupply Co
+P010,Linen Bed Sheet King,Home,Bedding,DreamSleep,1799,900,120,4.5,HomeLinen
+P011,Protein Powder Vanilla,Health,Supplements,MuscleMax,2499,1200,100,4.4,HealthFirst
+P012,Denim Jacket Women,Clothing,Western Wear,TrendSet,2199,1100,160,4.2,FashionHub
+P013,LED Desk Lamp,Electronics,Lighting,BrightLight,799,350,300,4.6,TechSupply Co
+P014,Non-stick Cookware Set,Kitchen,Cookware,ChefMate,3299,1600,80,4.3,KitchenPro
+P015,Backpack 30L,Travel,Bags,RoamFree,1999,950,220,4.5,TravelGear
+P016,Wireless Mouse,Electronics,Peripherals,ClickPro,699,300,350,4.4,TechSupply Co
+P017,Aloe Vera Gel,Beauty,Skincare,NaturaCare,299,120,800,4.7,BeautySupply
+P018,Dumbbells 5kg Pair,Sports,Fitness,IronFlex,1099,500,200,4.5,SportsDirect
+P019,Ceramic Coffee Mug,Kitchen,Drinkware,MugLife,399,180,700,4.6,KitchenPro
+P020,Men's Formal Shirt,Clothing,Formals,SharpDress,1499,700,250,4.1,FashionHub
